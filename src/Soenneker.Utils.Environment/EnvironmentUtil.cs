@@ -19,6 +19,7 @@ public static class EnvironmentUtil
     private const string _pipelineEnvironmentVar = "PipelineEnvironment";
     private const string _unknownMachineName = "Unknown";
 
+    // ValueAtomicNullableBool.Read returns -1 for unknown, 0 for false and 1 for true.
     private static ValueAtomicNullableBool _isPipeline = new();
 
     // Cache machine name once; if it throws, cache "Unknown" once.
@@ -34,10 +35,9 @@ public static class EnvironmentUtil
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get
         {
-            bool? cached = _isPipeline.Value;
-
-            if (cached.HasValue)
-                return cached.Value;
+            int cached = _isPipeline.Read();
+            if (cached >= 0)
+                return cached == 1;
 
             return ComputeIsPipeline();
         }
